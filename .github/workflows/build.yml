@@ -1,0 +1,22 @@
+name: build-dylib
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          clang -arch arm64 -isysroot "$SDK" -miphoneos-version-min=15.0 -dynamiclib -framework Foundation -fobjc-arc -o ZContainerZh.dylib ZContainerZh.m
+          file ZContainerZh.dylib
+          ls -lh ZContainerZh.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zcontainer-zh-dylib
+          path: ZContainerZh.dylib
